@@ -1,32 +1,37 @@
-# 🗺️ Mapa Cultural
+🗺️ Mapa Cultural
 
-**Um espaço para descobrir, valorizar e conectar a cultura local.**
+Um espaço para descobrir, valorizar e conectar a cultura local.
 
 O Mapa Cultural é um projeto desenvolvido com o objetivo de reunir e apresentar informações sobre espaços, manifestações, eventos e iniciativas culturais, facilitando o acesso da população à cultura de sua região.
 
-## 🚧 Status do Projeto
+🚧 Status do Projeto
 
-**Protótipo em desenvolvimento.**
+Protótipo em desenvolvimento.
 
 Este projeto representa uma versão inicial da plataforma, desenvolvida para demonstrar sua proposta, estrutura visual e funcionalidades. Ainda não é uma versão final ou um sistema pronto para utilização oficial.
 
-## ✨ Funcionalidades demonstrativas
+✨ Funcionalidades demonstrativas
 
-- Visualização da página inicial.
-- Apresentação de informações culturais.
-- Navegação pela plataforma.
-- Interface administrativa demonstrativa.
-- Organização e apresentação de conteúdos culturais.
+Visualização da página inicial.
 
-## 🛠️ Tecnologias utilizadas
+Apresentação de informações culturais.
 
-- HTML5
-- CSS3
-- JavaScript
+Navegação pela plataforma.
 
-## 📁 Estrutura do projeto
+Interface administrativa demonstrativa.
 
-```text
+Organização e apresentação de conteúdos culturais.
+
+🛠️ Tecnologias utilizadas
+
+HTML5
+
+CSS3
+
+JavaScript
+
+📁 Estrutura do projeto
+
 mapa-cultural/
 ├── index.html
 ├── admin.html
@@ -34,24 +39,23 @@ mapa-cultural/
 │   └── style.css
 └── js/
     └── app.js
-```
 
-## ⚠️ Observações importantes
+⚠️ Observações importantes
 
-- Este projeto é exclusivamente um protótipo.
-- As funcionalidades podem sofrer alterações durante o desenvolvimento.
-- Os dados utilizados são demonstrativos.
-- O sistema ainda não possui infraestrutura de produção.
-- Não utilize informações pessoais ou dados sensíveis nesta versão.
+Este projeto é exclusivamente um protótipo.
 
-## 🎯 Objetivo
+As funcionalidades podem sofrer alterações durante o desenvolvimento.
+
+Os dados utilizados são demonstrativos.
+
+O sistema ainda não possui infraestrutura de produção.
+
+Não utilize informações pessoais ou dados sensíveis nesta versão.
+
+🎯 Objetivo
 
 Demonstrar o potencial de uma plataforma digital voltada à valorização, divulgação e organização da cultura local, servindo como base para futuras melhorias e implementações.
 
-## 👨‍💻 Desenvolvimento
+👨‍💻 Desenvolvimento
 
-Projeto desenvolvido por **Edvaldo da Silva Brito Neto**.
-
----
-
-*Mapa Cultural — Valorizando a cultura, conectando pessoas.*
+Projeto desenvolvido por Edvaldo da Silva Brito Neto.
