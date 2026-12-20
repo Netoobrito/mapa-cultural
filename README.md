@@ -50,7 +50,7 @@ Demonstrar o potencial de uma plataforma digital voltada à valorização, divul
 
 ## 👨‍💻 Desenvolvimento
 
-Projeto desenvolvido por *Edvaldo da Silva Brito Neto*.
+Projeto desenvolvido por *Edvaldo da Silva Brito Neto & Wender Clayton Bezerra de Lima Filho*.
 
 ---
 
