@@ -5,7 +5,7 @@ let filtro = { cat: '', q: '' }, aba = 'todas', abertos = new Set(), fotoNova = 
 const I = {
   casa: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', mural: '<path d="M4 4h16v12H10l-6 5z"/>', gente: '<circle cx="9" cy="8" r="4"/><path d="M2 21q0-8 7-8t7 8M16 4q4 1 4 4t-4 4M18 14q4 1 4 7"/>',
   agenda: '<path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"/>', eu: '<circle cx="12" cy="8" r="4.500"/><path d="M3 21q1-7 9-7t9 7"/>', coracao: '<path d="M12 21Q2 14 2 8.500 2 4 6.500 4 10 4 12 7.500 14 4 17.500 4 22 4 22 8.500 22 14 12 21z"/>',
-  fala: '<path d="M3 4h18v13h-9l-5 4v-4H3z"/>', enviar: '<path d="M14 4l7 7-7 7M21 11H9q-6 0-6 8"/>', foto: '<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/>', lugar: '<path d="M12 22q-8-8-8-13a8 8 0 0116 0q0 5-8 13z"/><circle cx="12" cy="9" r="2.500"/>', bandeira: '<path d="M5 22V3h13l-3 5 3 5H5"/>', busca: '<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>'
+  fala: '<path d="M3 4h18v13h-9l-5 4v-4H3z"/>', foto: '<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/>', bandeira: '<path d="M5 22V3h13l-3 5 3 5H5"/>', busca: '<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>'
 };
 const icone = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const eu = (b = Banco.ler()) => b.cadastros.find(r => r.id === b.social.eu);
@@ -29,28 +29,26 @@ function publicacao(p, b = Banco.ler()) {
     ${p.evento ? `<div class="faixa-evento"><b>${d.getDate()} ${mes(d)}</b><span>${esc(p.evento.hora)}<br>${esc(p.evento.local)}</span></div>` : ''}
     <p class="texto">${esc(p.texto)}</p>
     <div class="acoes"><button data-a="curtir" data-id="${id}" class="${curti ? 'on' : ''}" aria-pressed="${curti}" aria-label="Curtir, ${n}">${icone('coracao')}${n}</button>
-    <button data-a="comentarios" data-id="${id}" aria-expanded="${aberto}" aria-label="Comentários, ${p.comentarios.length}">${icone('fala')}${p.comentarios.length}</button>
-    <button data-a="compartilhar" data-id="${esc(r.id)}">${icone('enviar')}Compartilhar</button></div>
+    <button data-a="comentarios" data-id="${id}" aria-expanded="${aberto}" aria-label="Comentários, ${p.comentarios.length}">${icone('fala')}${p.comentarios.length}</button></div>
     ${aberto ? `<div class="coments">${p.comentarios.map(c => { const q = b.cadastros.find(x => x.id === c.autor); return q ? `<div>${rosto(q, 'p')}<p><a class="autor" href="${link(q)}">${esc(nomePublico(q))}</a> ${esc(c.texto)}<small>${quando(c.criado)}</small></p></div>` : ''; }).join('') || '<p class="leve">Ninguém comentou ainda. Comece a conversa.</p>'}
     <form data-f="comentar" data-id="${id}"><input name="texto" maxlength="300" required autocomplete="off" aria-label="Escreva um comentário" placeholder="Escreva um comentário"><button>Enviar</button></form></div>` : ''}
   </article>`;
 }
 const cartao = r => `<a class="cartao" href="${link(r)}"><div class="retrato">${Rosto(r)}</div><h3>${esc(nomePublico(r))}</h3><p>${esc(r.categoria)}<br>${esc(r.localidade)}</p></a>`;
-const cartaoEvento = (p, b) => { const r = b.cadastros.find(x => x.id === p.autor), d = dia(p.evento.data); return `<article class="evento"><div class="data"><b>${d.getDate()}</b>${mes(d)}</div><div class="quadro">${fotoValida(p.foto) ? `<img src="${p.foto}" alt="">` : Arte.cena(p.arte || Arte.DA_CATEGORIA[r.categoria], p.cor, { festa: false })}</div><div><small>${d.toLocaleDateString('pt-BR', { weekday: 'long' })}, ${esc(p.evento.hora)}</small><p>${esc(p.texto)}</p><small class="onde">${icone('lugar')}${esc(p.evento.local)}</small><a class="autor" href="${link(r)}">${esc(nomePublico(r))}</a></div></article>`; };
+const resumo = (p, b) => { const r = b.cadastros.find(x => x.id === p.autor); return `<a class="resumo" href="${link(r)}">${fotoValida(p.foto) ? `<img src="${p.foto}" alt="">` : p.arte ? Arte.cena(p.arte, p.cor) : ''}<b>${esc(nomePublico(r))}</b><p>${esc(p.texto)}</p></a>`; };
+const linhaEvento = (p, b) => { const r = b.cadastros.find(x => x.id === p.autor), d = dia(p.evento.data); return `<article class="evento"><div class="data"><b>${d.getDate()}</b>${mes(d)}</div><div><p>${esc(p.texto)}</p><small>${d.toLocaleDateString('pt-BR', { weekday: 'long' })}, ${esc(p.evento.hora)}, ${esc(p.evento.local)}</small></div><a class="autor" href="${link(r)}">${esc(nomePublico(r))}</a></article>`; };
 const eventos = () => Banco.publicacoes().filter(p => p.evento && p.evento.data >= diaLocal(new Date())).sort((a, b) => (a.evento.data + a.evento.hora).localeCompare(b.evento.data + b.evento.hora));
 const nota = '<p class="nota">Artistas, publicações e eventos de exemplo são fictícios.</p>';
 
 /* Telas */
 const telas = {
   inicio() {
-    const b = Banco.ler(), pubs = Banco.publicacoes(), gente = artistas();
-    return `<section class="abre"><div class="miolo"><h1>Nossa cultura,<br>nossa identidade.</h1><div><p>O lugar dos artistas de Afogados da Ingazeira. Conheça quem faz, acompanhe o que acontece e mostre a sua arte.</p><p class="botoes"><a class="bt escuro" href="#/cadastro">Quero ter minha página</a><a class="bt vazado" href="#/mural">Ver o mural</a></p></div></div>
-      <div class="palco"><p class="miolo dica">Toque nos personagens da feira.</p>${Arte.feira()}<div id="balao" role="status"></div></div></section>
-    <section class="faixa"><div class="miolo"><div class="titulo"><h2>Acontecendo no mural</h2><a href="#/mural">Ver tudo</a></div><div class="tres">${pubs.slice(0, 3).map(p => publicacao(p, b)).join('')}</div></div></section>
-    <section class="faixa verde"><div class="miolo"><div class="titulo"><h2>Quem faz a cultura daqui</h2><a href="#/artistas">Ver todos</a></div><div class="rolo">${gente.slice(0, 8).map(cartao).join('')}</div></div></section>
-    <section class="faixa"><div class="miolo"><h2>Escolha por onde começar</h2><div class="cats">${CATEGORIAS.slice(0, 10).map((c, i) => { const n = gente.filter(r => r.categoria === c).length; return `<button data-a="categoria" data-cat="${c}">${Arte.cena(Arte.DA_CATEGORIA[c], ['amarelo', 'azul', 'vermelho', 'verde', 'branco'][(i + Math.floor(i / 5) * 2) % 5], { festa: false })}<b>${c}</b><small>${plural(n, 'artista', 'artistas')}</small></button>`; }).join('')}</div></div></section>
-    <section class="faixa sol-bg"><div class="miolo"><div class="titulo"><h2>Na agenda</h2><a href="#/agenda">Ver agenda</a></div><div class="eventos">${eventos().slice(0, 3).map(p => cartaoEvento(p, b)).join('') || '<p>Nenhum evento marcado.</p>'}</div>${nota}</div></section>
-    <section class="faixa convite"><div class="miolo"><div><h2>Sua arte também tem lugar aqui</h2><p>Faça o cadastro, receba o protocolo e acompanhe a análise da Secretaria. Com a aprovação, sua página entra no ar e você já pode publicar.</p><p class="botoes"><a class="bt sol" href="#/cadastro">Fazer meu cadastro</a><a class="bt vazado claro" href="#/consultar">Consultar protocolo</a></p></div>${Arte.figura('sanfona')}</div></section>`;
+    const b = Banco.ler(), secao = (t, rota, corpo) => `<section class="faixa miolo"><div class="titulo"><h2>${t}</h2><a href="#/${rota}">Ver mais</a></div>${corpo}</section>`;
+    return `<section class="abre"><div class="miolo"><div><h1>Nossa cultura, nossa identidade.</h1><p>Conheça os artistas de Afogados da Ingazeira e mostre também a sua arte.</p><p class="botoes"><a class="bt" href="#/cadastro">Criar minha página</a></p></div>
+      <div class="palco">${Arte.feira()}<div id="balao" role="status"></div></div></div></section>
+    ${secao('Mural', 'mural', `<div class="tres">${Banco.publicacoes().slice(0, 3).map(p => resumo(p, b)).join('')}</div>`)}
+    ${secao('Artistas', 'artistas', `<div class="grade quatro">${artistas().slice(0, 4).map(cartao).join('')}</div>`)}
+    ${secao('Agenda', 'agenda', `<div class="eventos">${eventos().slice(0, 3).map(p => linhaEvento(p, b)).join('') || '<p>Nenhum evento marcado.</p>'}</div>${nota}`)}`;
   },
   mural() {
     const b = Banco.ler(), e = eu(b); let ps = Banco.publicacoes();
@@ -67,14 +65,14 @@ const telas = {
   },
   agenda() {
     const b = Banco.ler(), ev = eventos();
-    return `<div class="miolo pagina"><h1>Agenda</h1><p class="guia">Apresentações, oficinas e encontros publicados pelos artistas.</p><div class="eventos grande">${ev.map(p => cartaoEvento(p, b)).join('') || '<p>Nenhum evento marcado por enquanto.</p>'}</div>${nota}</div>`;
+    return `<div class="miolo pagina"><h1>Agenda</h1><p class="guia">Apresentações, oficinas e encontros publicados pelos artistas.</p><div class="eventos">${ev.map(p => linhaEvento(p, b)).join('') || '<p>Nenhum evento marcado por enquanto.</p>'}</div>${nota}</div>`;
   },
   artista(id) {
     const b = Banco.ler(), r = b.cadastros.find(x => x.id === id), meu = r && b.social.eu === r.id;
     if (!r || (r.status !== 'Aprovado' && !meu)) return `<div class="miolo pagina vazio">${Arte.figura('mandacaru')}<h1>Página não encontrada</h1><p>Este artista não está no mapa ou o cadastro ainda está em análise.</p><a class="bt" href="#/artistas">Ver artistas</a></div>`;
     const ps = Banco.publicacoes({ todas: true }).filter(p => p.autor === r.id && !p.oculto), segue = !!b.social.sigo[r.id], cor = r.retrato?.fundo || Object.keys(Arte.FUNDOS)[CATEGORIAS.indexOf(r.categoria) % 4];
     const espera = { Pendente: ['Seu cadastro está em análise.', 'Só você vê esta página por enquanto. Quando a Secretaria aprovar, ela entra no ar e você poderá publicar.'], Reprovado: ['Seu cadastro não foi aprovado.', 'Procure a Secretaria para saber o que corrigir.'] }[r.status];
-    return `<div class="capa" style="background:${Arte.FUNDOS[cor]}">${Arte.raios()}<div class="miolo">${[0, 1, 2].map(() => Arte.figura(Arte.DA_CATEGORIA[r.categoria])).join('')}</div></div>
+    return `<div class="capa" style="background:${Arte.FUNDOS[cor]}"><div class="miolo">${Arte.figura(Arte.DA_CATEGORIA[r.categoria])}</div></div>
     <div class="miolo perfil"><div class="cabeca">${rosto(r, 'g')}<div class="quem"><h1>${esc(nomePublico(r))}</h1><p>${esc(r.categoria)}, ${esc(r.localidade)}</p></div><div class="botoes">${meu ? '<button class="bt" data-a="editar">Editar página</button>' : botaoSeguir(r, b, 'bt')}<button class="bt vazado" data-a="compartilhar" data-id="${esc(r.id)}">Compartilhar</button></div></div>
     ${espera ? `<div class="espera"><b>${espera[0]}</b> ${espera[1]}<br>Protocolo: <b>${esc(r.id)}</b></div>` : ''}
     <div class="colunas perfil-col"><aside><h2>Sobre</h2><p>${esc(r.descricao) || 'Sem apresentação ainda.'}</p><dl><div><dt>Publicações</dt><dd>${ps.length}</dd></div><div><dt>Seguidores</dt><dd>${(r.seguidores || 0) + (segue ? 1 : 0)}</dd></div><div><dt>Atuação</dt><dd>${esc(r.tipo || 'Individual')}</dd></div></dl>${r.exemplo ? '<p class="nota">Perfil fictício, criado para a demonstração.</p>' : ''}</aside>
@@ -149,9 +147,7 @@ function dedilhar() {
 const VERSOS = {
   violeiro: ['Música', 'Quem carrega uma viola nunca anda sozinho, não: leva o povo na garganta e a cidade no bordão.'],
   dancarina: ['Dança', 'Roda a saia, roda o mundo, roda quem quiser rodar. Nessa roda cabe todos, é só vir e dar o par.'],
-  boi: ['Cultura popular', 'Lá vem o boi enfeitado, de estrela e fita na mão. Quem não corre dança junto no meio da multidão.'],
-  ceramista: ['Artesanato', 'O barro chega calado, sai da mão querendo falar. Cada pote conta um dia de quem soube modelar.'],
-  casarao: ['Patrimônio cultural', 'Parede velha tem boca pra quem sabe perguntar: conta festa, conta reza, conta quem morou por lá.']
+  ceramista: ['Artesanato', 'O barro chega calado, sai da mão querendo falar. Cada pote conta um dia de quem soube modelar.']
 };
 function figura(el) {
   const f = el.dataset.fig, [cat, verso] = VERSOS[f], b = $('balao'), palco = b.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect(), larg = Math.min(300, palco.width - 24);

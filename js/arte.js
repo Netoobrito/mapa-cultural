@@ -131,21 +131,11 @@ const Arte = (() => {
   };
 
   const DA_CATEGORIA = { 'Música': 'violeiro', 'Artesanato': 'ceramista', 'Dança': 'dancarina', 'Teatro': 'mascaras', 'Literatura': 'cordel', 'Audiovisual': 'camera', 'Artes visuais': 'pintura', 'Cultura popular': 'boi', 'Patrimônio cultural': 'casarao', 'Produção cultural': 'microfone', 'Outros': 'chapeu' };
-  const FUNDOS = { amarelo: AM, vermelho: '#ef6a4f', verde: '#58b893', azul: AZ, branco: '#f1eee9' };
+  const FUNDOS = { amarelo: '#ffe3a1', vermelho: '#f9cfc4', verde: '#c9e6da', azul: '#d3ecf2', branco: '#f1eee9' };
 
-  const bandeirinhas = (y, larg = 400) => {
-    const n = Math.round(larg / 34), cores = [VM, BR, VD, T];
-    return `<g stroke="none">` + serie(n, i => { const x = i * larg / n + 4, dy = Math.sin(i / n * Math.PI) * 16; return `<path d="M${x} ${y + dy}h24v32l-12-10-12 10z" fill="${cores[i % 4]}"/>`; }) + `</g>` + `<path d="M0 ${y - 1}Q${larg / 2} ${y + 32} ${larg} ${y - 1}" fill="none" stroke="${T}" stroke-width="3"/>`;
-  };
-  const chao = (y, larg, alt, cor = T, risco = AM) => `<path d="M0 ${y}q${larg / 4}-16 ${larg / 2}-2t${larg / 2}-2V${alt}H0z" fill="${cor}"/>` +
-    serie(Math.round(larg / 26), i => corte(i * 26 + (i % 3) * 5, y + 14 + (i % 4) * 9, i * 26 + 28, y + 12 + (i % 4) * 9, 4, risco));
-
-  // Cena quadrada para publicações e cartões.
-  const cena = (nome, cor = 'amarelo', { festa = true, rotulo = '' } = {}) => {
-    const f = FUNDOS[cor] || AM, corpo = (fig[nome] || fig.chapeu)();
-    const raiosFundo = raios(200, 210, 150, 330, 44, 9, BR);
-    return `<svg class="cena" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" ${rotulo ? `role="img" aria-label="${rotulo}"` : 'aria-hidden="true"'}><rect width="400" height="400" fill="${f}"/><g opacity=".5">${raiosFundo}</g>${festa ? bandeirinhas(14) : ''}${chao(352, 400, 400, T, f)}<g transform="translate(88 42) scale(1.12)">${corpo}</g></svg>`;
-  };
+  // Cena para publicações e cartões: fundo liso e uma figura só.
+  const cena = (nome, cor = 'amarelo') =>
+    `<svg class="cena" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="${FUNDOS[cor] || FUNDOS.amarelo}"/><g transform="translate(108 58) scale(.92)">${(fig[nome] || fig.chapeu)()}</g></svg>`;
   const figura = (nome, classe = '') => `<svg class="${classe}" viewBox="0 0 200 320" aria-hidden="true">${(fig[nome] || fig.chapeu)()}</svg>`;
 
   // Retrato dos artistas de exemplo.
@@ -160,7 +150,7 @@ const Arte = (() => {
       palha: ['', p('M30 66q70-26 140 0-70 18-140 0z', AM) + p('M66 58q0-40 34-40t34 40q-34-10-68 0z', AM) + linha('M67 54q33-9 66 0', 6, VM)],
       grisalho: ['', p('M62 78q-6-50 38-50t38 50q-10-22-26-24-28 0-50 24z', '#d9d5cf') + cortes([[80, 40, 72, 60], [100, 34, 96, 50], [120, 40, 126, 60]], 4, T)]
     }[cabelo];
-    return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${FUNDOS[fundo] || AM}"/><g opacity=".6">${raios(100, 90, 60, 150, 32, 8, BR)}</g>` +
+    return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${FUNDOS[fundo] || FUNDOS.amarelo}"/>` +
       g(cab[0] + p('M20 204q6-54 60-60h40q54 6 60 60z', roupa) + cortes([[44, 176, 40, 200], [62, 164, 60, 200], [138, 164, 140, 200], [156, 176, 160, 200]], 6, T) +
         p('M84 118h32v28q-16 16-32 0z', c) + p('M64 66q-6 46 36 70 42-24 36-70-36-26-72 0z', c) +
         (barba ? p('M66 98q34 8 68 0-6 30-34 42-28-12-34-42z', barba === 'branca' ? '#e9e5df' : T) + linha('M90 112q10 5 20 0', 4, barba === 'branca' ? T : BR) : linha('M88 114q12 9 24 0', 4)) +
@@ -174,11 +164,8 @@ const Arte = (() => {
   // Cena da feira na página inicial. As figuras são botões.
   const feira = () => {
     const el = (nome, x, y, e, titulo) => `<g class="fig" ${titulo ? `data-a="figura" data-fig="${nome}" tabindex="0" role="button" aria-label="${titulo}"` : ''} transform="translate(${x} ${y}) scale(${e})"><g class="mexe">${titulo ? '<rect width="200" height="320" fill="transparent"/>' : ''}${fig[nome]()}</g></g>`;
-    return `<svg class="feira" viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice">` +
-      `<path d="M0 330Q170 220 330 300T640 270 940 290 1200 240V470H0z" fill="#f08a2c"/>` + serie(20, i => corte(20 + i * 60, 330 + (i % 3) * 12, 62 + i * 60, 322 + (i % 3) * 12, 5, AM)) +
-      chao(414, 1200, 470, T, '#f08a2c') +
-      el('mandacaru', 20, 122, .95) + el('casarao', 178, 148, .86, 'Patrimônio cultural') + el('violeiro', 372, 112, .98, 'Música') + el('dancarina', 560, 100, 1.02, 'Dança') + el('boi', 766, 116, .98, 'Cultura popular') + el('ceramista', 950, 118, .96, 'Artesanato') + el('mandacaru', 1096, 200, .7) + `</svg>`;
+    return `<svg class="feira" viewBox="0 0 600 350">` + el('violeiro', 0, 24, 1, 'Música') + el('dancarina', 196, 24, 1, 'Dança') + el('ceramista', 390, 24, 1, 'Artesanato') +
+      `<path d="M8 341H592" stroke="${T}" stroke-width="5" stroke-linecap="round"/></svg>`;
   };
-  const sol = () => figura('sol', 'sol');
-  return { cena, figura, retrato, marca, feira, sol, DA_CATEGORIA, FUNDOS, raios: (n = 40) => `<svg class="raios" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${raios(200, 200, 40, 300, n, 14, '#fff')}</svg>`, nomes: Object.keys(fig) };
+  return { cena, figura, retrato, marca, feira, DA_CATEGORIA, FUNDOS };
 })();
