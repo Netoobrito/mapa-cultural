@@ -21,7 +21,7 @@ const rosto = (r, c = '') => `<span class="rosto ${c}">${Rosto(r)}</span>`;
 function publicacao(p, b = Banco.ler()) {
   const r = b.cadastros.find(x => x.id === p.autor); if (!r) return '';
   const curti = !!b.social.curti[p.id], n = (p.curtidas || 0) + (curti ? 1 : 0), id = esc(p.id), aberto = abertos.has(p.id), d = p.evento && dia(p.evento.data);
-  const midia = fotoValida(p.foto) ? `<img src="${p.foto}" alt="Foto publicada por ${esc(nomePublico(r))}">` : p.arte ? Arte.cena(p.arte, p.cor) : '';
+  const midia = fotoValida(p.foto) ? `<img src="${p.foto}" alt="Foto publicada por ${esc(nomePublico(r))}">` : '';
   return `<article class="pub ${midia ? '' : 'so-texto'}" id="pub-${id}">
     <header>${`<a href="${link(r)}" tabindex="-1" aria-hidden="true">${rosto(r)}</a>`}<div><a class="autor" href="${link(r)}">${esc(nomePublico(r))}</a><small>${esc(r.categoria)}, ${quando(p.criado)}</small></div>
     ${b.social.eu === p.autor ? `<button class="mini" data-a="apagar" data-id="${id}">Apagar</button>` : `<button class="mini" data-a="denunciar" data-id="${id}" aria-label="Denunciar publicação" title="Denunciar">${icone('bandeira')}</button>`}</header>
@@ -34,8 +34,8 @@ function publicacao(p, b = Banco.ler()) {
     <form data-f="comentar" data-id="${id}"><input name="texto" maxlength="300" required autocomplete="off" aria-label="Escreva um comentário" placeholder="Escreva um comentário"><button>Enviar</button></form></div>` : ''}
   </article>`;
 }
-const cartao = r => `<a class="cartao" href="${link(r)}"><div class="retrato">${Rosto(r)}</div><h3>${esc(nomePublico(r))}</h3><p>${esc(r.categoria)}<br>${esc(r.localidade)}</p></a>`;
-const resumo = (p, b) => { const r = b.cadastros.find(x => x.id === p.autor); return `<a class="resumo" href="${link(r)}">${fotoValida(p.foto) ? `<img src="${p.foto}" alt="">` : p.arte ? Arte.cena(p.arte, p.cor) : ''}<b>${esc(nomePublico(r))}</b><p>${esc(p.texto)}</p></a>`; };
+const cartao = r => `<a class="cartao" href="${link(r)}">${rosto(r, 'm')}<span><b>${esc(nomePublico(r))}</b><small>${esc(r.categoria)}, ${esc(r.localidade)}</small></span></a>`;
+const resumo = (p, b) => { const r = b.cadastros.find(x => x.id === p.autor); return `<a class="resumo" href="${link(r)}">${fotoValida(p.foto) ? `<img src="${p.foto}" alt="">` : ''}<span class="quem-foi">${rosto(r, 'p')}<b>${esc(nomePublico(r))}</b></span><p>${esc(p.texto)}</p></a>`; };
 const linhaEvento = (p, b) => { const r = b.cadastros.find(x => x.id === p.autor), d = dia(p.evento.data); return `<article class="evento"><div class="data"><b>${d.getDate()}</b>${mes(d)}</div><div><p>${esc(p.texto)}</p><small>${d.toLocaleDateString('pt-BR', { weekday: 'long' })}, ${esc(p.evento.hora)}, ${esc(p.evento.local)}</small></div><a class="autor" href="${link(r)}">${esc(nomePublico(r))}</a></article>`; };
 const eventos = () => Banco.publicacoes().filter(p => p.evento && p.evento.data >= diaLocal(new Date())).sort((a, b) => (a.evento.data + a.evento.hora).localeCompare(b.evento.data + b.evento.hora));
 const nota = '<p class="nota">Artistas, publicações e eventos de exemplo são fictícios.</p>';
@@ -43,12 +43,14 @@ const nota = '<p class="nota">Artistas, publicações e eventos de exemplo são 
 /* Telas */
 const telas = {
   inicio() {
-    const b = Banco.ler(), secao = (t, rota, corpo) => `<section class="faixa miolo"><div class="titulo"><h2>${t}</h2><a href="#${rota}">Ver mais</a></div>${corpo}</section>`;
-    return `<section class="abre"><div class="miolo"><div><h1>Nossa cultura,<br>nossa identidade.</h1><p>Conheça os artistas de Afogados da Ingazeira e mostre também a sua arte.</p><p class="botoes"><a class="bt" href="#cadastro">Criar minha página</a></p></div>
-      <div class="palco">${Arte.feira()}<div id="balao" role="status"></div></div></div></section>
-    ${secao('Mural', 'mural', `<div class="tres">${Banco.publicacoes().slice(0, 3).map(p => resumo(p, b)).join('')}</div>`)}
-    ${secao('Artistas', 'artistas', `<div class="grade quatro">${artistas().slice(0, 4).map(cartao).join('')}</div>`)}
-    ${secao('Agenda', 'agenda', `<div class="eventos">${eventos().slice(0, 3).map(p => linhaEvento(p, b)).join('') || '<p>Nenhum evento marcado.</p>'}</div>${nota}`)}`;
+    const b = Banco.ler(), gente = artistas(), S = SECRETARIA, secao = (t, rota, mais, corpo) => `<section class="faixa miolo"><div class="titulo"><h2>${t}</h2><a href="#${rota}">${mais}</a></div>${corpo}</section>`;
+    return `<section class="abre"><div class="miolo"><h1>A cultura de Afogados da Ingazeira em um só lugar</h1><p>Encontre artistas, grupos e eventos do município.</p>
+      <form data-f="buscar" class="busca"><label>${icone('busca')}<input name="q" type="search" placeholder="Nome, arte ou localidade" aria-label="Buscar artistas"></label><button class="bt">Buscar</button></form></div></section>
+    ${secao('Artistas', 'artistas', 'Ver todos os artistas', `<div class="grade">${gente.slice(0, 6).map(cartao).join('')}</div>`)}
+    ${secao('Agenda', 'agenda', 'Ver agenda completa', `<div class="eventos">${eventos().slice(0, 3).map(p => linhaEvento(p, b)).join('') || '<p>Nenhum evento marcado.</p>'}</div>`)}
+    ${secao('Últimas publicações', 'mural', 'Abrir o mural', `<div class="tres">${Banco.publicacoes().filter(p => !p.evento).slice(0, 3).map(p => resumo(p, b)).join('')}</div>${nota}`)}
+    <section class="secretaria"><div class="miolo"><div><h2>Faça parte do mapa</h2><p>Faça o cadastro. Depois da análise da Secretaria, sua página entra no ar e você pode divulgar seu trabalho e seus eventos.</p><p class="botoes"><a class="bt" href="#cadastro">Fazer cadastro</a><a class="bt vazado" href="#consultar">Consultar protocolo</a></p></div>
+      <div><h3>${S.nome}</h3><dl><div><dt>Endereço</dt><dd>${S.endereco}</dd></div><div><dt>Atendimento</dt><dd>${S.horario}</dd></div><div><dt>WhatsApp</dt><dd><a href="${S.whatsapp}" target="_blank" rel="noopener">${S.telefone}</a></dd></div><div><dt>E-mail</dt><dd><a href="mailto:${S.email}">${S.email}</a></dd></div><div><dt>Instagram</dt><dd><a href="https://www.instagram.com/${S.instagram}/" target="_blank" rel="noopener">@${S.instagram}</a></dd></div></dl></div></div></section>`;
   },
   mural() {
     const b = Banco.ler(), e = eu(b); let ps = Banco.publicacoes();
@@ -56,7 +58,7 @@ const telas = {
     if (filtro.cat) ps = ps.filter(p => b.cadastros.find(r => r.id === p.autor)?.categoria === filtro.cat);
     return `<div class="miolo pagina"><h1>Mural</h1><div class="colunas"><div>${compositor(e)}
       <div class="abas" role="group" aria-label="Filtrar mural"><button data-a="aba" data-v="todas" aria-pressed="${aba === 'todas'}">Tudo</button><button data-a="aba" data-v="sigo" aria-pressed="${aba === 'sigo'}">Quem eu sigo</button><select id="cat-mural" aria-label="Categoria">${opcoesCat()}</select></div>
-      <div class="mural">${ps.map(p => publicacao(p, b)).join('') || `<div class="vazio">${Arte.figura('mandacaru')}<p>${aba === 'sigo' ? 'Siga artistas para montar o seu mural.' : 'Nada publicado nesta categoria ainda.'}</p><a class="bt" href="#artistas">Conhecer artistas</a></div>`}</div></div>
+      <div class="mural">${ps.map(p => publicacao(p, b)).join('') || `<div class="vazio"><p>${aba === 'sigo' ? 'Siga artistas para montar o seu mural.' : 'Nada publicado nesta categoria ainda.'}</p><a class="bt" href="#artistas">Conhecer artistas</a></div>`}</div></div>
       <aside><h2>Conheça também</h2>${artistas().filter(r => r.id !== b.social.eu).sort((x, y) => !!b.social.sigo[x.id] - !!b.social.sigo[y.id]).slice(0, 5).map(r => `<div class="sugestao"><a href="${link(r)}">${rosto(r)}<span><b>${esc(nomePublico(r))}</b><small>${esc(r.categoria)}</small></span></a>${botaoSeguir(r, b)}</div>`).join('')}${nota}</aside></div></div>`;
   },
   artistas() {
@@ -69,17 +71,17 @@ const telas = {
   },
   artista(id) {
     const b = Banco.ler(), r = b.cadastros.find(x => x.id === id), meu = r && b.social.eu === r.id;
-    if (!r || (r.status !== 'Aprovado' && !meu)) return `<div class="miolo pagina vazio">${Arte.figura('mandacaru')}<h1>Página não encontrada</h1><p>Este artista não está no mapa ou o cadastro ainda está em análise.</p><a class="bt" href="#artistas">Ver artistas</a></div>`;
-    const ps = Banco.publicacoes({ todas: true }).filter(p => p.autor === r.id && !p.oculto), segue = !!b.social.sigo[r.id], cor = r.retrato?.fundo || Object.keys(Arte.FUNDOS)[CATEGORIAS.indexOf(r.categoria) % 4];
+    if (!r || (r.status !== 'Aprovado' && !meu)) return `<div class="miolo pagina vazio"><h1>Página não encontrada</h1><p>Este artista não está no mapa ou o cadastro ainda está em análise.</p><a class="bt" href="#artistas">Ver artistas</a></div>`;
+    const ps = Banco.publicacoes({ todas: true }).filter(p => p.autor === r.id && !p.oculto), segue = !!b.social.sigo[r.id];
     const espera = { Pendente: ['Seu cadastro está em análise.', 'Só você vê esta página por enquanto. Quando a Secretaria aprovar, ela entra no ar e você poderá publicar.'], Reprovado: ['Seu cadastro não foi aprovado.', 'Procure a Secretaria para saber o que corrigir.'] }[r.status];
-    return `<div class="capa" style="background:${Arte.FUNDOS[cor]}"><div class="miolo">${Arte.figura(Arte.DA_CATEGORIA[r.categoria])}</div></div>
+    return `<div class="capa"></div>
     <div class="miolo perfil"><div class="cabeca">${rosto(r, 'g')}<div class="quem"><h1>${esc(nomePublico(r))}</h1><p>${esc(r.categoria)}, ${esc(r.localidade)}</p></div><div class="botoes">${meu ? '<button class="bt" data-a="editar">Editar página</button>' : botaoSeguir(r, b, 'bt')}<button class="bt vazado" data-a="compartilhar" data-id="${esc(r.id)}">Compartilhar</button></div></div>
     ${espera ? `<div class="espera"><b>${espera[0]}</b> ${espera[1]}<br>Protocolo: <b>${esc(r.id)}</b></div>` : ''}
     <div class="colunas perfil-col"><aside><h2>Sobre</h2><p>${esc(r.descricao) || 'Sem apresentação ainda.'}</p><dl><div><dt>Publicações</dt><dd>${ps.length}</dd></div><div><dt>Seguidores</dt><dd>${(r.seguidores || 0) + (segue ? 1 : 0)}</dd></div><div><dt>Atuação</dt><dd>${esc(r.tipo || 'Individual')}</dd></div></dl>${r.exemplo ? '<p class="nota">Perfil fictício, criado para a demonstração.</p>' : ''}</aside>
     <div>${meu && r.status === 'Aprovado' ? compositor(r) : ''}<div class="mural">${ps.map(p => publicacao(p, b)).join('') || '<p class="leve">Nenhuma publicação ainda.</p>'}</div></div></div></div>`;
   },
   cadastro() {
-    return `<div class="miolo pagina formulario"><div class="lado">${Arte.cena('pintura', 'verde')}<h2>Como funciona</h2><ol><li>Você preenche o cadastro.</li><li>Recebe um protocolo na hora.</li><li>A Secretaria analisa.</li><li>Sua página entra no ar.</li></ol></div>
+    return `<div class="miolo pagina formulario"><div class="lado"><h2>Como funciona</h2><ol><li>Você preenche o cadastro.</li><li>Recebe um protocolo na hora.</li><li>A Secretaria analisa.</li><li>Sua página entra no ar.</li></ol></div>
     <div id="area-cadastro"><h1>Crie sua página de artista</h1><p class="guia">Esta é uma demonstração. Use apenas dados fictícios.</p><form data-f="cadastro" class="campos">${camposCadastro()}<label class="largo marcar"><input type="checkbox" required><span>Entendo que nome artístico, categoria, localidade e apresentação ficam públicos, e que este protótipo salva tudo só neste navegador.</span></label><button class="bt largo">Enviar cadastro</button></form></div></div>`;
   },
   consultar() {
@@ -90,7 +92,7 @@ const opcoesCat = () => ['', ...CATEGORIAS].map(c => `<option value="${c}" ${fil
 const botaoSeguir = (r, b, c = 'seguir') => { const s = !!b.social.sigo[r.id]; return `<button class="${c} ${s ? 'seguindo' : ''}" data-a="seguir" data-id="${esc(r.id)}" aria-pressed="${s}" aria-label="${s ? 'Deixar de seguir' : 'Seguir'} ${esc(nomePublico(r))}">${s ? 'Seguindo' : 'Seguir'}</button>`; };
 function listaArtistas() {
   const q = semAcento(filtro.q), l = artistas().filter(r => (!filtro.cat || r.categoria === filtro.cat) && semAcento([nomePublico(r), r.categoria, r.localidade, r.descricao].join(' ')).includes(q));
-  return `<p class="conta" role="status">${plural(l.length, 'artista', 'artistas')}</p><div class="grade">${l.map(cartao).join('')}</div>${l.length ? '' : `<div class="vazio">${Arte.figura('mandacaru')}<p>Nenhum artista encontrado. Tente outra busca.</p></div>`}`;
+  return `<p class="conta" role="status">${plural(l.length, 'artista', 'artistas')}</p><div class="grade">${l.map(cartao).join('')}</div>${l.length ? '' : `<div class="vazio"><p>Nenhum artista encontrado. Tente outra busca.</p></div>`}`;
 }
 function compositor(e) {
   if (!e) return `<div class="compor chamada"><p><b>É artista?</b> Entre para publicar, comentar e divulgar seus eventos.</p><button class="bt" data-a="entrar">Entrar</button></div>`;
@@ -136,36 +138,10 @@ function abrirEditar() {
   $('janela').showModal();
 }
 
-/* Viola: algumas notas dedilhadas, só quando a pessoa toca no violeiro. */
-let audio;
-function dedilhar() {
-  try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-    [196, 247, 294, 392, 349, 294, 247, 294].forEach((f, i) => {
-      const t = audio.currentTime + .05 + i * .17, o = audio.createOscillator(), g = audio.createGain();
-      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .9);
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1);
-    });
-  } catch { /* navegador sem áudio */ }
-}
-const VERSOS = {
-  violeiro: ['Música', 'Quem carrega uma viola nunca anda sozinho, não: leva o povo na garganta e a cidade no bordão.'],
-  dancarina: ['Dança', 'Roda a saia, roda o mundo, roda quem quiser rodar. Nessa roda cabe todos, é só vir e dar o par.'],
-  ceramista: ['Artesanato', 'O barro chega calado, sai da mão querendo falar. Cada pote conta um dia de quem soube modelar.']
-};
-function figura(el) {
-  const f = el.dataset.fig, [cat, verso] = VERSOS[f], b = $('balao'), palco = b.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect(), larg = Math.min(300, palco.width - 24);
-  document.querySelectorAll('.feira .on').forEach(x => x.classList.remove('on')); void el.getBoundingClientRect(); el.classList.add('on');
-  b.innerHTML = `<p>${verso}</p><button data-a="categoria" data-cat="${cat}">Ver ${cat}</button>`;
-  b.style.width = larg + 'px'; b.style.left = Math.max(12, Math.min(palco.width - larg - 12, r.left - palco.left + r.width / 2 - larg / 2)) + 'px'; b.classList.add('on');
-  if (f === 'violeiro') dedilhar();
-}
-
 /* Ações */
 const salvar = fn => { const ok = Banco.mudar(fn); if (!ok) aviso(SEM_ESPACO); return ok; };
 const alternar = (campo, id) => salvar(b => { b.social[campo][id] ? delete b.social[campo][id] : b.social[campo][id] = 1; });
 const acoes = {
-  figura,
   curtir(el) { if (alternar('curti', el.dataset.id)) atualizar(el.dataset.id); },
   comentarios(el) { const id = el.dataset.id; abertos.has(id) ? abertos.delete(id) : abertos.add(id); atualizar(id); },
   seguir(el) { if (!alternar('sigo', el.dataset.id)) return; const id = el.dataset.id; mostrar(); tela.querySelector(`[data-a="seguir"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); },
@@ -178,7 +154,6 @@ const acoes = {
   async apagar(el) { if (await confirmar('Apagar esta publicação?', 'Apagar') && salvar(b => { b.social.publicacoes = b.social.publicacoes.filter(p => p.id !== el.dataset.id || p.autor !== b.social.eu); })) mostrar(); },
   aba(el) { aba = el.dataset.v; mostrar(); },
   ficha(el) { filtro.cat = el.dataset.cat; document.querySelectorAll('.fichas button').forEach(x => x.setAttribute('aria-pressed', x === el)); $('lista').innerHTML = listaArtistas(); },
-  categoria(el) { filtro = { cat: el.dataset.cat, q: '' }; location.hash = '#artistas'; },
   entrar() { abrirEntrar(); },
   'entrar-como'(el) {
     if (!salvar(b => { b.social.eu = el.dataset.id; })) return; const f = depoisDeEntrar; $('janela').close(); mostrar(); aviso('Agora você está como ' + nomePublico(eu()) + '.'); f?.();
@@ -189,6 +164,7 @@ const acoes = {
   'tirar-foto'() { fotoNova = null; $('previa').innerHTML = ''; }
 };
 const envios = {
+  buscar(f) { filtro = { cat: '', q: f.q.value.trim() }; location.hash = '#artistas'; },
   comentar(f) {
     const texto = f.texto.value.trim(), id = f.dataset.id; if (!texto) return;
     const comentar = () => {
@@ -201,7 +177,7 @@ const envios = {
     const e = eu(), texto = f.texto.value.trim(); if (!texto || e?.status !== 'Aprovado') return;
     const p = { id: Banco.novoId(), autor: e.id, texto, criado: new Date().toISOString(), curtidas: 0, comentarios: [] };
     if (fotoNova) p.foto = fotoNova;
-    if (!f.querySelector('.campos-evento').hidden) { p.evento = { data: f.data.value, hora: f.hora.value, local: f.local.value.trim() }; if (!p.foto) { p.arte = Arte.DA_CATEGORIA[e.categoria]; p.cor = 'amarelo'; } }
+    if (!f.querySelector('.campos-evento').hidden) { p.evento = { data: f.data.value, hora: f.hora.value, local: f.local.value.trim() }; }
     if (salvar(b => { b.social.publicacoes.push(p); })) { aba = 'todas'; filtro.cat = ''; mostrar(); aviso('Publicado!'); }
   },
   cadastro(f) {
@@ -222,8 +198,7 @@ const envios = {
     if (salvar(b => { const r = b.cadastros.find(x => x.id === b.social.eu); if (!r) return false; Object.assign(r, v); if (foto) r.foto = foto; })) { $('janela').close(); mostrar(); aviso('Página atualizada.'); }
   }
 };
-document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && Object.hasOwn(acoes, el.dataset.a)) acoes[el.dataset.a](el); else if (!e.target.closest('#balao')) $('balao')?.classList.remove('on'); });
-document.addEventListener('keydown', e => { const el = e.target.closest?.('g[data-a]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); figura(el); } });
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && Object.hasOwn(acoes, el.dataset.a)) acoes[el.dataset.a](el); });
 document.addEventListener('submit', e => { const f = e.target.dataset.f; if (f && Object.hasOwn(envios, f)) { e.preventDefault(); envios[f](e.target); } });
 document.addEventListener('input', e => { if (e.target.id === 'q') { filtro.q = e.target.value; $('lista').innerHTML = listaArtistas(); } });
 document.addEventListener('change', async e => {
@@ -237,5 +212,4 @@ document.addEventListener('change', async e => {
 addEventListener('hashchange', () => { if ($('janela').open) $('janela').close(); mostrar(true); });
 // Outra aba (por exemplo, a gestão) mudou algo: atualiza, sem apagar o que a pessoa está digitando.
 addEventListener('storage', () => { const escrevendo = [...tela.querySelectorAll('textarea,input:not([type=checkbox]):not(#q)')].some(x => x.value); if (!escrevendo && !tela.querySelector('.recibo') && !$('janela').open) mostrar(); });
-$('marca').innerHTML = Arte.marca();
 mostrar();

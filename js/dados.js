@@ -1,5 +1,10 @@
 // Dados da demonstração. Tudo fica salvo só neste navegador (localStorage).
 const CATEGORIAS = ['Música', 'Artesanato', 'Dança', 'Teatro', 'Literatura', 'Audiovisual', 'Artes visuais', 'Cultura popular', 'Patrimônio cultural', 'Produção cultural', 'Outros'];
+// Contatos da Carta de Serviços ao Usuário da Prefeitura (revisão de janeiro de 2024). Confirmar com a Secretaria.
+const SECRETARIA = {
+  nome: 'Secretaria de Turismo, Cultura e Esportes', endereco: 'Rua Joaquim Nazário, s/n, Centro Desportivo Municipal', horario: 'Segunda a sexta, das 8h às 13h',
+  telefone: '(87) 99978-1444', whatsapp: 'https://wa.me/5587999781444', email: 'culturaeesportes.afogados@gmail.com', instagram: 'secretariadeculturaaf'
+};
 const SITUACOES = ['Pendente', 'Aprovado', 'Reprovado'];
 
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,37 +23,37 @@ const Guarda = (() => {
 const Banco = (() => {
   const CADASTROS = 'cultura-afogados-v1', SOCIAL = 'mapa-cultural-social-v1';
 
-  const artista = (n, nome, artistico, categoria, genero, localidade, zona, tipo, descricao, retrato, seguidores, status = 'Aprovado') => ({
+  const artista = (n, nome, artistico, categoria, genero, localidade, zona, tipo, descricao, seguidores, status = 'Aprovado') => ({
     id: 'CULT-EXEMPLO-' + String(n).padStart(2, '0'), nome, artistico, email: `exemplo${n}@example.com`, telefone: '(87) 5555-01' + String(n).padStart(2, '0'),
-    nascimento: `${1960 + n * 3}-0${n % 9 + 1}-15`, genero, categoria, localidade, zona, tipo, descricao, retrato, seguidores, status, exemplo: true, created: new Date().toISOString()
+    nascimento: `${1960 + n * 3}-0${n % 9 + 1}-15`, genero, categoria, localidade, zona, tipo, descricao, seguidores, status, exemplo: true, created: new Date().toISOString()
   });
   const exemplos = () => [
-    artista(1, 'Tião Exemplo', 'Tião da Viola', 'Música', 'Homem', 'São Francisco', 'Urbana', 'Individual', 'Violeiro e repentista. Canto de improviso em feira, festa de sítio e onde houver roda de cantoria.', { cabelo: 'couro', pele: 1, barba: 'preta', fundo: 'amarelo', roupa: '#fff' }, 214),
-    artista(2, 'Zefa Exemplo', 'Zefa do Barro', 'Artesanato', 'Mulher', 'Zona rural', 'Rural', 'Individual', 'Faço pote, panela e boneca de barro como aprendi com a minha avó. Dou oficina para quem quiser botar a mão na massa.', { cabelo: 'lenco', pele: 2, fundo: 'azul', roupa: '#0b6b55' }, 187),
-    artista(3, 'Lia Exemplo', 'Lia Rodopio', 'Dança', 'Mulher', 'Centro', 'Urbana', 'Individual', 'Dançarina e professora. Xaxado, coco e ciranda, com turma aberta para todas as idades.', { cabelo: 'crespo', pele: 0, fundo: 'vermelho', roupa: '#ffc02e' }, 342),
-    artista(4, 'Grupo Exemplo Boi Estrela', 'Boi Estrela da Tarde', 'Cultura popular', 'Prefiro não informar', 'São Francisco', 'Urbana', 'Coletivo', 'Brincadeira de boi com 18 participantes, do bordado da saia ao toque do tambor.', { cabelo: 'palha', pele: 1, fundo: 'verde', roupa: '#d93a24' }, 421),
-    artista(5, 'Dora Exemplo', 'Dora Cordelista', 'Literatura', 'Mulher', 'Centro', 'Urbana', 'Individual', 'Escrevo e imprimo folhetos de cordel. Verso de sertão, de amor e de assombração.', { cabelo: 'coque', pele: 3, oculos: true, fundo: 'azul', roupa: '#d93a24' }, 158),
-    artista(6, 'Companhia Exemplo de Teatro', 'Cia. Lamparina', 'Teatro', 'Prefiro não informar', 'Centro', 'Urbana', 'Coletivo', 'Teatro de rua feito com pouca luz e muita história. Nove pessoas entre palco, figurino e música.', { cabelo: 'longo', pele: 2, fundo: 'verde', roupa: '#17120f' }, 263),
-    artista(7, 'Caio Exemplo', 'Caio Retina', 'Audiovisual', 'Homem', 'Centro', 'Urbana', 'Individual', 'Documentários curtos sobre gente, ofício e memória do sertão.', { cabelo: 'curto', pele: 0, oculos: true, fundo: 'vermelho', roupa: '#8fd0e0' }, 129),
-    artista(8, 'Inês Exemplo', 'Inês Mandacaru', 'Artes visuais', 'Não binário', 'São Francisco', 'Urbana', 'Individual', 'Pintura em muro e tela. Procuro paredes que queiram virar paisagem.', { cabelo: 'longo', pele: 1, fundo: 'amarelo', roupa: '#0b6b55' }, 236),
-    artista(9, 'Mestre Exemplo Biu', 'Mestre Biu do Fole', 'Música', 'Homem', 'Zona rural', 'Rural', 'Individual', 'Sanfoneiro há mais de quarenta anos. Forró pé de serra e conversa boa.', { cabelo: 'grisalho', pele: 2, barba: 'branca', fundo: 'verde', roupa: '#d93a24' }, 305),
-    artista(10, 'Associação Exemplo Casa da Memória', 'Casa da Memória', 'Patrimônio cultural', 'Prefiro não informar', 'Centro', 'Urbana', 'Organização', 'Guardamos fotos, objetos e histórias contadas pelas famílias da cidade.', { cabelo: 'grisalho', pele: 1, oculos: true, fundo: 'azul', roupa: '#17120f' }, 176),
-    artista(11, 'Paulo Exemplo', 'Paulo Palco Aberto', 'Produção cultural', 'Homem', 'São Francisco', 'Urbana', 'Individual', 'Organizo saraus e feiras para juntar artista e público.', { cabelo: 'curto', pele: 2, fundo: 'amarelo', roupa: '#0b6b55' }, 0, 'Pendente'),
-    artista(12, 'Rita Exemplo', 'Rita das Rendas', 'Artesanato', 'Mulher', 'Zona rural', 'Rural', 'Individual', 'Renda e bordado feitos à mão, por encomenda.', { cabelo: 'palha', pele: 0, fundo: 'vermelho', roupa: '#fff' }, 0, 'Pendente')
+    artista(1, 'Tião Exemplo', 'Tião da Viola', 'Música', 'Homem', 'São Francisco', 'Urbana', 'Individual', 'Violeiro e repentista. Canto de improviso em feira, festa de sítio e onde houver roda de cantoria.', 214),
+    artista(2, 'Zefa Exemplo', 'Zefa do Barro', 'Artesanato', 'Mulher', 'Zona rural', 'Rural', 'Individual', 'Faço pote, panela e boneca de barro como aprendi com a minha avó. Dou oficina para quem quiser botar a mão na massa.', 187),
+    artista(3, 'Lia Exemplo', 'Lia Rodopio', 'Dança', 'Mulher', 'Centro', 'Urbana', 'Individual', 'Dançarina e professora. Xaxado, coco e ciranda, com turma aberta para todas as idades.', 342),
+    artista(4, 'Grupo Exemplo Boi Estrela', 'Boi Estrela da Tarde', 'Cultura popular', 'Prefiro não informar', 'São Francisco', 'Urbana', 'Coletivo', 'Brincadeira de boi com 18 participantes, do bordado da saia ao toque do tambor.', 421),
+    artista(5, 'Dora Exemplo', 'Dora Cordelista', 'Literatura', 'Mulher', 'Centro', 'Urbana', 'Individual', 'Escrevo e imprimo folhetos de cordel. Verso de sertão, de amor e de assombração.', 158),
+    artista(6, 'Companhia Exemplo de Teatro', 'Cia. Lamparina', 'Teatro', 'Prefiro não informar', 'Centro', 'Urbana', 'Coletivo', 'Teatro de rua feito com pouca luz e muita história. Nove pessoas entre palco, figurino e música.', 263),
+    artista(7, 'Caio Exemplo', 'Caio Retina', 'Audiovisual', 'Homem', 'Centro', 'Urbana', 'Individual', 'Documentários curtos sobre gente, ofício e memória do sertão.', 129),
+    artista(8, 'Inês Exemplo', 'Inês Mandacaru', 'Artes visuais', 'Não binário', 'São Francisco', 'Urbana', 'Individual', 'Pintura em muro e tela. Procuro paredes que queiram virar paisagem.', 236),
+    artista(9, 'Mestre Exemplo Biu', 'Mestre Biu do Fole', 'Música', 'Homem', 'Zona rural', 'Rural', 'Individual', 'Sanfoneiro há mais de quarenta anos. Forró pé de serra e conversa boa.', 305),
+    artista(10, 'Associação Exemplo Casa da Memória', 'Casa da Memória', 'Patrimônio cultural', 'Prefiro não informar', 'Centro', 'Urbana', 'Organização', 'Guardamos fotos, objetos e histórias contadas pelas famílias da cidade.', 176),
+    artista(11, 'Paulo Exemplo', 'Paulo Palco Aberto', 'Produção cultural', 'Homem', 'São Francisco', 'Urbana', 'Individual', 'Organizo saraus e feiras para juntar artista e público.', 0, 'Pendente'),
+    artista(12, 'Rita Exemplo', 'Rita das Rendas', 'Artesanato', 'Mulher', 'Zona rural', 'Rural', 'Individual', 'Renda e bordado feitos à mão, por encomenda.', 0, 'Pendente')
   ];
   const A = n => 'CULT-EXEMPLO-' + String(n).padStart(2, '0');
   // "faz" (horas atrás) e "daqui" (dias à frente) mantêm os exemplos sempre recentes.
   const publicacoes = () => [
-    { id: 'ex1', autor: A(3), faz: 2, arte: 'dancarina', cor: 'azul', texto: 'Turma nova de ciranda! Não precisa saber dançar, só precisa dar a mão para quem estiver do lado.', curtidas: 48, comentarios: [{ autor: A(4), texto: 'O boi vai aparecer por aí para rodar junto.', faz: 1 }, { autor: A(8), texto: 'Guarda um lugar na roda para mim!', faz: 1 }] },
-    { id: 'ex2', autor: A(1), faz: 5, arte: 'violeiro', cor: 'verde', texto: 'Afinei a viola cedo\npra cantar no meu lugar.\nQuem passar por essa feira\npode parar e escutar.', curtidas: 73, comentarios: [{ autor: A(5), texto: 'Esse verso já pede um folheto.', faz: 3 }] },
-    { id: 'ex3', autor: A(6), faz: 20, arte: 'mascaras', cor: 'vermelho', evento: { daqui: 6, hora: '19:30', local: 'Praça no Centro' }, texto: 'Estreia de "O Homem que Guardava a Chuva". Teatro de rua, de graça, traga sua cadeira.', curtidas: 91, comentarios: [{ autor: A(7), texto: 'Vou levar a câmera!', faz: 12 }] },
-    { id: 'ex4', autor: A(2), faz: 27, arte: 'ceramista', cor: 'azul', texto: 'Fornada nova saindo. Os potes maiores levaram três dias secando na sombra antes de ir para o fogo.', curtidas: 56, comentarios: [] },
-    { id: 'ex5', autor: A(8), faz: 32, arte: 'pintura', cor: 'amarelo', texto: 'Terminei a paisagem que faltava na parede da sala de ensaio. Qual muro vem agora?', curtidas: 64, comentarios: [{ autor: A(6), texto: 'O nosso! Já estamos separando a tinta.', faz: 30 }] },
-    { id: 'ex6', autor: A(4), faz: 49, arte: 'boi', cor: 'amarelo', evento: { daqui: 13, hora: '16:00', local: 'Bairro São Francisco' }, texto: 'Ensaio aberto do Boi Estrela da Tarde. Criança pode bordar uma fita para prender na saia do boi.', curtidas: 102, comentarios: [] },
-    { id: 'ex7', autor: A(9), faz: 54, arte: 'sanfona', cor: 'vermelho', texto: 'O fole estava rasgado, mandei remendar e voltou cantando mais bonito. Sábado tem forró.', curtidas: 87, comentarios: [{ autor: A(1), texto: 'Levo a viola, mestre.', faz: 50 }] },
-    { id: 'ex8', autor: A(5), faz: 74, arte: 'cordel', cor: 'azul', texto: 'Folheto novo pendurado no cordão: "A Moça que Ensinou o Rio a Ler".', curtidas: 39, comentarios: [] },
-    { id: 'ex9', autor: A(7), faz: 98, arte: 'camera', cor: 'verde', evento: { daqui: 20, hora: '18:30', local: 'Casa da Memória' }, texto: 'Exibição de três curtas sobre ofícios antigos, com conversa depois da sessão.', curtidas: 44, comentarios: [] },
-    { id: 'ex10', autor: A(10), faz: 121, arte: 'casarao', cor: 'vermelho', texto: 'Você tem foto antiga da sua rua? Traga para digitalizar. A original volta com você para casa.', curtidas: 68, comentarios: [{ autor: A(2), texto: 'Tenho uma da minha avó na beira do forno.', faz: 100 }] }
+    { id: 'ex1', autor: A(3), faz: 2, texto: 'Turma nova de ciranda! Não precisa saber dançar, só precisa dar a mão para quem estiver do lado.', curtidas: 48, comentarios: [{ autor: A(4), texto: 'O boi vai aparecer por aí para rodar junto.', faz: 1 }, { autor: A(8), texto: 'Guarda um lugar na roda para mim!', faz: 1 }] },
+    { id: 'ex2', autor: A(1), faz: 5, texto: 'Afinei a viola cedo\npra cantar no meu lugar.\nQuem passar por essa feira\npode parar e escutar.', curtidas: 73, comentarios: [{ autor: A(5), texto: 'Esse verso já pede um folheto.', faz: 3 }] },
+    { id: 'ex3', autor: A(6), faz: 20, evento: { daqui: 6, hora: '19:30', local: 'Praça no Centro' }, texto: 'Estreia de "O Homem que Guardava a Chuva". Teatro de rua, de graça, traga sua cadeira.', curtidas: 91, comentarios: [{ autor: A(7), texto: 'Vou levar a câmera!', faz: 12 }] },
+    { id: 'ex4', autor: A(2), faz: 27, texto: 'Fornada nova saindo. Os potes maiores levaram três dias secando na sombra antes de ir para o fogo.', curtidas: 56, comentarios: [] },
+    { id: 'ex5', autor: A(8), faz: 32, texto: 'Terminei a paisagem que faltava na parede da sala de ensaio. Qual muro vem agora?', curtidas: 64, comentarios: [{ autor: A(6), texto: 'O nosso! Já estamos separando a tinta.', faz: 30 }] },
+    { id: 'ex6', autor: A(4), faz: 49, evento: { daqui: 13, hora: '16:00', local: 'Bairro São Francisco' }, texto: 'Ensaio aberto do Boi Estrela da Tarde. Criança pode bordar uma fita para prender na saia do boi.', curtidas: 102, comentarios: [] },
+    { id: 'ex7', autor: A(9), faz: 54, texto: 'O fole estava rasgado, mandei remendar e voltou cantando mais bonito. Sábado tem forró.', curtidas: 87, comentarios: [{ autor: A(1), texto: 'Levo a viola, mestre.', faz: 50 }] },
+    { id: 'ex8', autor: A(5), faz: 74, texto: 'Folheto novo pendurado no cordão: "A Moça que Ensinou o Rio a Ler".', curtidas: 39, comentarios: [] },
+    { id: 'ex9', autor: A(7), faz: 98, evento: { daqui: 20, hora: '18:30', local: 'Casa da Memória' }, texto: 'Exibição de três curtas sobre ofícios antigos, com conversa depois da sessão.', curtidas: 44, comentarios: [] },
+    { id: 'ex10', autor: A(10), faz: 121, texto: 'Você tem foto antiga da sua rua? Traga para digitalizar. A original volta com você para casa.', curtidas: 68, comentarios: [{ autor: A(2), texto: 'Tenho uma da minha avó na beira do forno.', faz: 100 }] }
   ];
 
   const lista = (chave, padrao) => { try { return JSON.parse(Guarda.getItem(chave)) ?? padrao; } catch { return padrao; } };
@@ -117,8 +122,8 @@ const Banco = (() => {
   };
 })();
 
-const Rosto = r => fotoValida(r?.foto) ? `<img src="${r.foto}" alt="">` : r?.exemplo && r.retrato ? Arte.retrato(r.retrato)
-  : `<span class="inicial">${esc((nomePublico(r || { nome: '?' }).trim()[0] || '?').toUpperCase())}</span>`;
+const iniciais = n => { const p = n.trim().split(/\s+/).filter(x => !/^(d[aeo]s?|e)$/i.test(x)); return ((p[0]?.[0] || '?') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+const Rosto = r => fotoValida(r?.foto) ? `<img src="${r.foto}" alt="">` : `<span class="inicial">${esc(iniciais(nomePublico(r || { nome: '?' })))}</span>`;
 
 // Reduz a foto antes de salvar, porque o navegador guarda poucos megabytes.
 function reduzirFoto(arquivo, lado = 900) {

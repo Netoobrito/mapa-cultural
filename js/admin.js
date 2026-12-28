@@ -2,7 +2,6 @@
 const $ = id => document.getElementById(id);
 let logado = false, editando = null;
 const opcoes = (l, vazio) => `<option value="">${vazio}</option>` + l.map(x => `<option>${x}</option>`).join('');
-$('marca').innerHTML = Arte.marca();
 $('f-cat').innerHTML = opcoes(CATEGORIAS, 'Todas'); $('f-sit').innerHTML = opcoes(SITUACOES, 'Todas'); $('f-gen').innerHTML = opcoes(['Mulher', 'Homem', 'Não binário', 'Prefiro não informar', 'Outro'], 'Todos');
 
 const salvar = fn => { const ok = Banco.mudar(fn); if (!ok) aviso(SEM_ESPACO); desenhar(); return ok; };

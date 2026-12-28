@@ -12,7 +12,7 @@ Este projeto representa uma versão inicial da plataforma, desenvolvida para dem
 
 ## ✨ O que a demonstração mostra
 
-- **Início:** três personagens que respondem ao toque e destaques do mural, dos artistas e da agenda.
+- **Início:** busca, destaques dos artistas, da agenda e do mural, e contatos da Secretaria.
 - **Mural:** publicações com texto, foto ou evento, para curtir, comentar e denunciar.
 - **Artistas:** busca por nome, arte ou localidade, e uma página para cada artista.
 - **Agenda:** eventos publicados pelos artistas.
@@ -26,7 +26,7 @@ Abra `index.html` no navegador. Não precisa instalar nada, e funciona sem inter
 ### Roteiro para apresentar
 
 1. Em **Área da gestão**, entre com `admin` / `12345` e use **Reiniciar demonstração**.
-2. No site, toque nos personagens da página inicial e passeie pelo mural.
+2. No site, busque um artista na página inicial e passeie pelo mural.
 3. Faça um cadastro fictício e abra **Ver minha página**.
 4. Volte à gestão, no mesmo navegador, e aprove o cadastro.
 5. No site, publique uma foto ou um evento como o novo artista.
@@ -34,7 +34,7 @@ Abra `index.html` no navegador. Não precisa instalar nada, e funciona sem inter
 ## 🛠️ Tecnologias utilizadas
 
 - HTML5, CSS3 e JavaScript, sem bibliotecas externas
-- Fontes Alfa Slab One e Figtree (licença OFL, em `fonts/`)
+- Fonte Instrument Sans (licença OFL, em `fonts/`)
 
 ## 📁 Estrutura do projeto
 
@@ -44,8 +44,8 @@ mapa-cultural/
 ├── admin.html        área da gestão
 ├── css/style.css
 ├── fonts/
+├── img/              logo da Prefeitura, do site oficial
 └── js/
-    ├── arte.js       ilustrações em SVG
     ├── dados.js      exemplos e armazenamento no navegador
     ├── app.js        telas do site
     └── admin.js      telas da gestão
