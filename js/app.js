@@ -10,7 +10,7 @@ const I = {
 const icone = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const eu = (b = Banco.ler()) => b.cadastros.find(r => r.id === b.social.eu);
 const artistas = () => Banco.ler().cadastros.filter(r => r.status === 'Aprovado');
-const link = r => '#/artista/' + encodeURIComponent(r.id);
+const link = r => '#artista-' + encodeURIComponent(r.id);
 const quando = iso => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 / 30 ? 'agora' : h < 1 ? `há ${Math.floor(h * 60)} min` : h < 24 ? `há ${Math.floor(h)} h` : h < 48 ? 'ontem' : h < 24 * 14 ? `há ${Math.floor(h / 24)} dias` : new Date(iso).toLocaleDateString('pt-BR'); };
 const dia = s => new Date(s + 'T12:00');
 const mes = d => d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
@@ -43,8 +43,8 @@ const nota = '<p class="nota">Artistas, publicações e eventos de exemplo são 
 /* Telas */
 const telas = {
   inicio() {
-    const b = Banco.ler(), secao = (t, rota, corpo) => `<section class="faixa miolo"><div class="titulo"><h2>${t}</h2><a href="#/${rota}">Ver mais</a></div>${corpo}</section>`;
-    return `<section class="abre"><div class="miolo"><div><h1>Nossa cultura,<br>nossa identidade.</h1><p>Conheça os artistas de Afogados da Ingazeira e mostre também a sua arte.</p><p class="botoes"><a class="bt" href="#/cadastro">Criar minha página</a></p></div>
+    const b = Banco.ler(), secao = (t, rota, corpo) => `<section class="faixa miolo"><div class="titulo"><h2>${t}</h2><a href="#${rota}">Ver mais</a></div>${corpo}</section>`;
+    return `<section class="abre"><div class="miolo"><div><h1>Nossa cultura,<br>nossa identidade.</h1><p>Conheça os artistas de Afogados da Ingazeira e mostre também a sua arte.</p><p class="botoes"><a class="bt" href="#cadastro">Criar minha página</a></p></div>
       <div class="palco">${Arte.feira()}<div id="balao" role="status"></div></div></div></section>
     ${secao('Mural', 'mural', `<div class="tres">${Banco.publicacoes().slice(0, 3).map(p => resumo(p, b)).join('')}</div>`)}
     ${secao('Artistas', 'artistas', `<div class="grade quatro">${artistas().slice(0, 4).map(cartao).join('')}</div>`)}
@@ -56,7 +56,7 @@ const telas = {
     if (filtro.cat) ps = ps.filter(p => b.cadastros.find(r => r.id === p.autor)?.categoria === filtro.cat);
     return `<div class="miolo pagina"><h1>Mural</h1><div class="colunas"><div>${compositor(e)}
       <div class="abas" role="group" aria-label="Filtrar mural"><button data-a="aba" data-v="todas" aria-pressed="${aba === 'todas'}">Tudo</button><button data-a="aba" data-v="sigo" aria-pressed="${aba === 'sigo'}">Quem eu sigo</button><select id="cat-mural" aria-label="Categoria">${opcoesCat()}</select></div>
-      <div class="mural">${ps.map(p => publicacao(p, b)).join('') || `<div class="vazio">${Arte.figura('mandacaru')}<p>${aba === 'sigo' ? 'Siga artistas para montar o seu mural.' : 'Nada publicado nesta categoria ainda.'}</p><a class="bt" href="#/artistas">Conhecer artistas</a></div>`}</div></div>
+      <div class="mural">${ps.map(p => publicacao(p, b)).join('') || `<div class="vazio">${Arte.figura('mandacaru')}<p>${aba === 'sigo' ? 'Siga artistas para montar o seu mural.' : 'Nada publicado nesta categoria ainda.'}</p><a class="bt" href="#artistas">Conhecer artistas</a></div>`}</div></div>
       <aside><h2>Conheça também</h2>${artistas().filter(r => r.id !== b.social.eu).sort((x, y) => !!b.social.sigo[x.id] - !!b.social.sigo[y.id]).slice(0, 5).map(r => `<div class="sugestao"><a href="${link(r)}">${rosto(r)}<span><b>${esc(nomePublico(r))}</b><small>${esc(r.categoria)}</small></span></a>${botaoSeguir(r, b)}</div>`).join('')}${nota}</aside></div></div>`;
   },
   artistas() {
@@ -69,7 +69,7 @@ const telas = {
   },
   artista(id) {
     const b = Banco.ler(), r = b.cadastros.find(x => x.id === id), meu = r && b.social.eu === r.id;
-    if (!r || (r.status !== 'Aprovado' && !meu)) return `<div class="miolo pagina vazio">${Arte.figura('mandacaru')}<h1>Página não encontrada</h1><p>Este artista não está no mapa ou o cadastro ainda está em análise.</p><a class="bt" href="#/artistas">Ver artistas</a></div>`;
+    if (!r || (r.status !== 'Aprovado' && !meu)) return `<div class="miolo pagina vazio">${Arte.figura('mandacaru')}<h1>Página não encontrada</h1><p>Este artista não está no mapa ou o cadastro ainda está em análise.</p><a class="bt" href="#artistas">Ver artistas</a></div>`;
     const ps = Banco.publicacoes({ todas: true }).filter(p => p.autor === r.id && !p.oculto), segue = !!b.social.sigo[r.id], cor = r.retrato?.fundo || Object.keys(Arte.FUNDOS)[CATEGORIAS.indexOf(r.categoria) % 4];
     const espera = { Pendente: ['Seu cadastro está em análise.', 'Só você vê esta página por enquanto. Quando a Secretaria aprovar, ela entra no ar e você poderá publicar.'], Reprovado: ['Seu cadastro não foi aprovado.', 'Procure a Secretaria para saber o que corrigir.'] }[r.status];
     return `<div class="capa" style="background:${Arte.FUNDOS[cor]}"><div class="miolo">${Arte.figura(Arte.DA_CATEGORIA[r.categoria])}</div></div>
@@ -101,7 +101,11 @@ function compositor(e) {
 }
 
 /* Navegação */
-function rota() { const [, t = '', id = ''] = location.hash.split('/'); let d = id; try { d = decodeURIComponent(id); } catch { /* endereço incompleto */ } return [t && Object.hasOwn(telas, t) ? t : 'inicio', d]; }
+function rota() {
+  const h = location.hash.replace(/^#\/?/, ''), artista = /^artista[-/](.+)$/.exec(h);
+  if (artista) { let id = artista[1]; try { id = decodeURIComponent(id); } catch { /* endereço incompleto */ } return ['artista', id]; }
+  return [h !== 'artista' && Object.hasOwn(telas, h) ? h : 'inicio', ''];
+}
 function mostrar(topo) {
   const [t, id] = rota(); fotoNova = null;
   tela.innerHTML = telas[t](id); topoDoSite(t, id);
@@ -109,11 +113,11 @@ function mostrar(topo) {
   if (topo) { scrollTo(0, 0); }
 }
 function topoDoSite(t, id) {
-  const e = eu(), item = (r, ic, n) => `<a href="#/${r === 'inicio' ? '' : r}" ${t === r ? 'aria-current="page"' : ''}>${icone(ic)}<span>${n}</span></a>`;
+  const e = eu(), item = (r, ic, n) => `<a href="#${r}" ${t === r ? 'aria-current="page"' : ''}>${icone(ic)}<span>${n}</span></a>`;
   const meu = e && t === 'artista' && id === e.id;
   $('menu').innerHTML = item('inicio', 'casa', 'Início') + item('mural', 'mural', 'Mural') + item('artistas', 'gente', 'Artistas') + item('agenda', 'agenda', 'Agenda') +
     (e ? `<a class="so-celular" href="${link(e)}" ${meu ? 'aria-current="page"' : ''}>${icone('eu')}<span>Eu</span></a>` : `<button class="so-celular" data-a="entrar">${icone('eu')}<span>Entrar</span></button>`);
-  $('conta').innerHTML = e ? `<a class="chip" href="${link(e)}">${rosto(e, 'p')}<span>${esc(nomePublico(e))}</span></a><button class="mini" data-a="sair">Sair</button>` : `<button class="mini" data-a="entrar">Entrar</button><a class="bt" href="#/cadastro">Cadastre-se</a>`;
+  $('conta').innerHTML = e ? `<a class="chip" href="${link(e)}">${rosto(e, 'p')}<span>${esc(nomePublico(e))}</span></a><button class="mini" data-a="sair">Sair</button>` : `<button class="mini" data-a="entrar">Entrar</button><a class="bt" href="#cadastro">Cadastre-se</a>`;
 }
 function atualizar(id) {
   const el = $('pub-' + id), p = Banco.publicacoes({ todas: true }).find(x => x.id === id); if (!el || !p) return;
@@ -123,7 +127,7 @@ function atualizar(id) {
 function abrirEntrar(depois) {
   depoisDeEntrar = depois || null; const b = Banco.ler(), meus = b.cadastros.filter(r => !r.exemplo), ex = b.cadastros.filter(r => r.exemplo && r.status === 'Aprovado');
   const lin = r => `<button data-a="entrar-como" data-id="${esc(r.id)}">${rosto(r)}<span><b>${esc(nomePublico(r))}</b><small>${esc(r.categoria)}${r.status === 'Aprovado' ? '' : ', ' + { Pendente: 'em análise', Reprovado: 'não aprovado' }[r.status]}</small></span></button>`;
-  $('janela').innerHTML = `<div class="topo-janela"><h2>Entrar como artista</h2><button class="mini" data-a="fechar">Fechar</button></div><p class="guia">Na demonstração não há senha. Escolha um perfil para experimentar o site como ele.</p><div class="perfis">${meus.length ? '<h3>Cadastrados neste navegador</h3>' + meus.map(lin).join('') : ''}<h3>Artistas de exemplo</h3>${ex.map(lin).join('')}</div><p><a href="#/cadastro" data-a="fechar-link">Ainda não tenho página</a></p>`;
+  $('janela').innerHTML = `<div class="topo-janela"><h2>Entrar como artista</h2><button class="mini" data-a="fechar">Fechar</button></div><p class="guia">Na demonstração não há senha. Escolha um perfil para experimentar o site como ele.</p><div class="perfis">${meus.length ? '<h3>Cadastrados neste navegador</h3>' + meus.map(lin).join('') : ''}<h3>Artistas de exemplo</h3>${ex.map(lin).join('')}</div><p><a href="#cadastro" data-a="fechar-link">Ainda não tenho página</a></p>`;
   $('janela').showModal();
 }
 function abrirEditar() {
@@ -166,15 +170,15 @@ const acoes = {
   comentarios(el) { const id = el.dataset.id; abertos.has(id) ? abertos.delete(id) : abertos.add(id); atualizar(id); },
   seguir(el) { if (!alternar('sigo', el.dataset.id)) return; const id = el.dataset.id; mostrar(); tela.querySelector(`[data-a="seguir"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); },
   async compartilhar(el) {
-    const url = location.href.split('#')[0] + '#/artista/' + encodeURIComponent(el.dataset.id);
+    const url = location.href.split('#')[0] + '#artista-' + encodeURIComponent(el.dataset.id);
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'Mapa Cultural', url }); else { await navigator.clipboard.writeText(url); aviso('Link da página copiado.'); } }
     catch (e) { if (e.name !== 'AbortError') aviso('Copie o endereço: ' + url); }
   },
   denunciar(el) { if (salvar(b => { const p = b.social.publicacoes.find(x => x.id === el.dataset.id); if (p) p.denuncias = (p.denuncias || 0) + 1; })) { el.disabled = true; aviso('Denúncia enviada para a Secretaria analisar.'); } },
-  apagar(el) { if (confirm('Apagar esta publicação?') && salvar(b => { b.social.publicacoes = b.social.publicacoes.filter(p => p.id !== el.dataset.id || p.autor !== b.social.eu); })) mostrar(); },
+  async apagar(el) { if (await confirmar('Apagar esta publicação?', 'Apagar') && salvar(b => { b.social.publicacoes = b.social.publicacoes.filter(p => p.id !== el.dataset.id || p.autor !== b.social.eu); })) mostrar(); },
   aba(el) { aba = el.dataset.v; mostrar(); },
   ficha(el) { filtro.cat = el.dataset.cat; document.querySelectorAll('.fichas button').forEach(x => x.setAttribute('aria-pressed', x === el)); $('lista').innerHTML = listaArtistas(); },
-  categoria(el) { filtro = { cat: el.dataset.cat, q: '' }; location.hash = '#/artistas'; },
+  categoria(el) { filtro = { cat: el.dataset.cat, q: '' }; location.hash = '#artistas'; },
   entrar() { abrirEntrar(); },
   'entrar-como'(el) {
     if (!salvar(b => { b.social.eu = el.dataset.id; })) return; const f = depoisDeEntrar; $('janela').close(); mostrar(); aviso('Agora você está como ' + nomePublico(eu()) + '.'); f?.();
@@ -206,7 +210,7 @@ const envios = {
     Object.assign(r, { id: Banco.codigo(), status: 'Pendente', created: new Date().toISOString() });
     if (!salvar(b => { b.cadastros.push(r); b.social.eu = r.id; })) return;
     topoDoSite('cadastro');
-    $('area-cadastro').innerHTML = `<div class="recibo"><h1>Cadastro enviado!</h1><p>Guarde o seu protocolo:</p><strong>${esc(r.id)}</strong><p>Agora a Secretaria analisa as informações. Você já pode ver como a sua página vai ficar.</p><p class="botoes"><a class="bt" href="${link(r)}">Ver minha página</a><a class="bt vazado" href="#/mural">Ir para o mural</a></p></div>`;
+    $('area-cadastro').innerHTML = `<div class="recibo"><h1>Cadastro enviado!</h1><p>Guarde o seu protocolo:</p><strong>${esc(r.id)}</strong><p>Agora a Secretaria analisa as informações. Você já pode ver como a sua página vai ficar.</p><p class="botoes"><a class="bt" href="${link(r)}">Ver minha página</a><a class="bt vazado" href="#mural">Ir para o mural</a></p></div>`;
     scrollTo(0, 0);
   },
   consultar(f) {

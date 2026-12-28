@@ -9,6 +9,12 @@ const fotoValida = f => typeof f === 'string' && /^data:image\/(jpeg|png|webp);b
 const diaLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daquiADias = n => { const d = new Date(); d.setDate(d.getDate() + n); return diaLocal(d); };
 
+// Guarda no navegador. Se ele bloquear o armazenamento, usa a memória da página.
+const Guarda = (() => {
+  try { localStorage.setItem('mapa-teste', '1'); localStorage.removeItem('mapa-teste'); return localStorage; }
+  catch { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; }
+})();
+
 const Banco = (() => {
   const CADASTROS = 'cultura-afogados-v1', SOCIAL = 'mapa-cultural-social-v1';
 
@@ -45,7 +51,7 @@ const Banco = (() => {
     { id: 'ex10', autor: A(10), faz: 121, arte: 'casarao', cor: 'vermelho', texto: 'Você tem foto antiga da sua rua? Traga para digitalizar. A original volta com você para casa.', curtidas: 68, comentarios: [{ autor: A(2), texto: 'Tenho uma da minha avó na beira do forno.', faz: 100 }] }
   ];
 
-  const lista = (chave, padrao) => { try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; } catch { return padrao; } };
+  const lista = (chave, padrao) => { try { return JSON.parse(Guarda.getItem(chave)) ?? padrao; } catch { return padrao; } };
   const horasAtras = h => new Date(Date.now() - h * 36e5).toISOString();
 
   // Sempre lê o que está salvo agora, para uma aba não apagar o que a outra gravou.
@@ -55,13 +61,13 @@ const Banco = (() => {
     return { cadastros, social: { semente: false, publicacoes: [], curti: {}, sigo: {}, eu: null, ...s } };
   }
   function gravar(b) {
-    const antes = localStorage.getItem(CADASTROS);
+    const antes = Guarda.getItem(CADASTROS);
     try {
-      localStorage.setItem(CADASTROS, JSON.stringify(b.cadastros));
-      localStorage.setItem(SOCIAL, JSON.stringify(b.social));
+      Guarda.setItem(CADASTROS, JSON.stringify(b.cadastros));
+      Guarda.setItem(SOCIAL, JSON.stringify(b.social));
       return true;
     } catch {
-      try { antes === null ? localStorage.removeItem(CADASTROS) : localStorage.setItem(CADASTROS, antes); } catch { /* sem espaço */ }
+      try { antes === null ? Guarda.removeItem(CADASTROS) : Guarda.setItem(CADASTROS, antes); } catch { /* sem espaço */ }
       return false;
     }
   }
@@ -133,6 +139,15 @@ let relogioAviso;
 function aviso(texto) {
   const el = document.getElementById('aviso'); el.textContent = texto; el.classList.add('on');
   clearTimeout(relogioAviso); relogioAviso = setTimeout(() => el.classList.remove('on'), 3800);
+}
+// Pergunta dentro da própria página. Devolve true ou false.
+function confirmar(texto, acao) {
+  return new Promise(ok => {
+    const d = document.createElement('dialog'); d.className = 'pergunta';
+    d.innerHTML = `<form method="dialog"><p>${esc(texto)}</p><div class="botoes"><button class="bt vazado" value="nao">Cancelar</button><button class="bt" value="sim">${esc(acao)}</button></div></form>`;
+    d.onclose = () => { d.remove(); ok(d.returnValue === 'sim'); };
+    document.body.append(d); d.showModal();
+  });
 }
 const SEM_ESPACO = 'Não foi possível salvar neste navegador. Tente uma foto menor.';
 

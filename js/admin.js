@@ -31,7 +31,7 @@ const mudarSituacao = (id, v) => salvar(b => { const r = b.cadastros.find(x => x
 const acoes = {
   sair: () => painel(false), fechar: () => $('janela').close(),
   situacao(el) { if (mudarSituacao(el.dataset.id, el.dataset.v)) aviso(el.dataset.v === 'Aprovado' ? 'Aprovado. A página já está no ar.' : 'Cadastro reprovado.'); },
-  excluir(el) { if (confirm('Excluir este cadastro e as publicações dele?')) { if (!Banco.excluirArtista(el.dataset.id)) aviso(SEM_ESPACO); desenhar(); } },
+  async excluir(el) { if (await confirmar('Excluir este cadastro e as publicações dele?', 'Excluir')) { if (!Banco.excluirArtista(el.dataset.id)) aviso(SEM_ESPACO); desenhar(); } },
   ocultar(el) { salvar(b => { const p = b.social.publicacoes.find(x => x.id === el.dataset.id); if (!p) return false; p.oculto = !p.oculto; if (!p.oculto) p.denuncias = 0; }); },
   editar(el) {
     const r = Banco.ler().cadastros.find(x => x.id === el.dataset.id); if (!r) return; editando = r.id;
@@ -45,7 +45,7 @@ const acoes = {
   },
   backup() { const b = Banco.ler(); baixar('mapa-cultural-backup.json', JSON.stringify({ cadastros: b.cadastros, publicacoes: b.social.publicacoes }, null, 2), 'application/json'); },
   importar: () => $('arquivo').click(), imprimir: () => print(),
-  recomecar() { if (confirm('Apagar tudo o que foi feito neste navegador e voltar aos exemplos iniciais?')) { if (Banco.recomecar()) aviso('Demonstração reiniciada.'); desenhar(); } }
+  async recomecar() { if (await confirmar('Apagar tudo o que foi feito neste navegador e voltar aos exemplos iniciais?', 'Reiniciar')) { if (Banco.recomecar()) aviso('Demonstração reiniciada.'); desenhar(); } }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && (logado || el.dataset.a === 'fechar')) acoes[el.dataset.a]?.(el); });
 document.addEventListener('input', e => { if (e.target.id?.startsWith('f-')) desenhar(); });
@@ -57,7 +57,7 @@ document.addEventListener('submit', e => {
 });
 $('arquivo').onchange = async e => {
   const arq = e.target.files[0]; if (!arq) return;
-  try { const x = JSON.parse(await arq.text()); if (confirm('Substituir todos os cadastros e publicações pelo backup?')) { aviso(Banco.restaurar(x) ? 'Backup restaurado.' : 'Este arquivo não é um backup válido ou não coube no navegador.'); desenhar(); } }
+  try { const x = JSON.parse(await arq.text()); if (await confirmar('Substituir todos os cadastros e publicações pelo backup?', 'Substituir')) { aviso(Banco.restaurar(x) ? 'Backup restaurado.' : 'Este arquivo não é um backup válido ou não coube no navegador.'); desenhar(); } }
   catch { aviso('Este arquivo não é um backup válido.'); }
   e.target.value = '';
 };
