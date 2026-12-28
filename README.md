@@ -12,8 +12,8 @@ Este projeto representa uma versão inicial da plataforma, desenvolvida para dem
 
 ## ✨ O que a demonstração mostra
 
-- **Início:** cena da feira com personagens que respondem ao toque, destaques do mural, artistas e agenda.
-- **Mural:** publicações com texto, foto ou evento, para curtir, comentar, compartilhar e denunciar.
+- **Início:** três personagens que respondem ao toque e destaques do mural, dos artistas e da agenda.
+- **Mural:** publicações com texto, foto ou evento, para curtir, comentar e denunciar.
 - **Artistas:** busca por nome, arte ou localidade, e uma página para cada artista.
 - **Agenda:** eventos publicados pelos artistas.
 - **Cadastro:** protocolo na hora e página que entra no ar depois da aprovação.

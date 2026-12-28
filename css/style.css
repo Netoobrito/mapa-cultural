@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .rosto{display:block;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--sol)}.rosto.p{width:34px;height:34px}.rosto.g{width:148px;height:148px;border:6px solid #fff}.rosto>*,.retrato>*{width:100%;height:100%;object-fit:cover}
 .inicial{display:grid;place-items:center;background:var(--verde);color:#fff;font:400 20px Slab,serif;container-type:size}.g .inicial,.retrato .inicial{font-size:60px}
 
-.abre{background:var(--fundo)}.abre>.miolo{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px;align-items:center;padding-block:clamp(32px,5vw,72px)}.abre h1{font-size:clamp(36px,5vw,62px)}.abre p{font-size:19px;max-width:36ch;margin:20px 0 28px}
+.abre{background:var(--fundo)}.abre>.miolo{display:grid;grid-template-columns:1fr 1fr;gap:32px 64px;align-items:center;padding-block:clamp(32px,5vw,72px)}.abre h1{font-size:clamp(32px,4.1vw,54px)}.abre p{font-size:19px;max-width:36ch;margin:20px 0 28px}
 .palco{position:relative}.feira{width:100%;overflow:visible}
 .fig{cursor:pointer;outline:0}.mexe{transform-box:fill-box;transform-origin:50% 100%;transition:transform .25s}.fig:hover .mexe{transform:rotate(-3deg)}.fig:focus-visible .mexe{transform:scale(1.07)}.fig.on .mexe{animation:ginga .9s ease-in-out}
 @keyframes ginga{20%{transform:rotate(-6deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}85%{transform:rotate(3deg)}}

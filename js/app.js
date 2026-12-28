@@ -44,7 +44,7 @@ const nota = '<p class="nota">Artistas, publicações e eventos de exemplo são 
 const telas = {
   inicio() {
     const b = Banco.ler(), secao = (t, rota, corpo) => `<section class="faixa miolo"><div class="titulo"><h2>${t}</h2><a href="#/${rota}">Ver mais</a></div>${corpo}</section>`;
-    return `<section class="abre"><div class="miolo"><div><h1>Nossa cultura, nossa identidade.</h1><p>Conheça os artistas de Afogados da Ingazeira e mostre também a sua arte.</p><p class="botoes"><a class="bt" href="#/cadastro">Criar minha página</a></p></div>
+    return `<section class="abre"><div class="miolo"><div><h1>Nossa cultura,<br>nossa identidade.</h1><p>Conheça os artistas de Afogados da Ingazeira e mostre também a sua arte.</p><p class="botoes"><a class="bt" href="#/cadastro">Criar minha página</a></p></div>
       <div class="palco">${Arte.feira()}<div id="balao" role="status"></div></div></div></section>
     ${secao('Mural', 'mural', `<div class="tres">${Banco.publicacoes().slice(0, 3).map(p => resumo(p, b)).join('')}</div>`)}
     ${secao('Artistas', 'artistas', `<div class="grade quatro">${artistas().slice(0, 4).map(cartao).join('')}</div>`)}
